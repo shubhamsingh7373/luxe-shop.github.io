@@ -9,9 +9,14 @@ async function initMailer() {
   if (process.env.EMAIL_PASS) {
     transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: process.env.EMAIL_USER || 'shubhamkhushwaha300@gmail.com', pass: process.env.EMAIL_PASS } });
   } else {
-    const testAcc = await nodemailer.createTestAccount();
-    transporter = nodemailer.createTransport({ host: "smtp.ethereal.email", port: 587, auth: { user: testAcc.user, pass: testAcc.pass } });
-    console.log('✉️  Mailer ready: Test mode enabled (No password needed!)');
+    try {
+      const testAcc = await nodemailer.createTestAccount();
+      transporter = nodemailer.createTransport({ host: "smtp.ethereal.email", port: 587, auth: { user: testAcc.user, pass: testAcc.pass } });
+      console.log('✉️  Mailer ready: Test mode enabled (No password needed!)');
+    } catch (err) {
+      transporter = nodemailer.createTransport({ jsonTransport: true });
+      console.log('✉️  Mailer ready: JSON transport enabled (No network needed)');
+    }
   }
 }
 initMailer();
